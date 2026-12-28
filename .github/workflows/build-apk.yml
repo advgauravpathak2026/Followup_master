@@ -1,1 +1,59 @@
+name: Build Signed Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          if [ -f icon-512.png ]; then cp icon-512.png www/icon-512.png; fi
+          if [ -f icon-192.png ]; then cp icon-192.png www/icon-192.png; fi
+
+      - name: Install Capacitor & Speech Recognition Plugin
+        run: npm install --legacy-peer-deps
+
+      - name: Generate Android project & sync plugins
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Patch AndroidManifest.xml (Microphone Permission) & App Icon
+        run: node patch-android.js
+
+      - name: Build Installable Signed APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../FollowUp-List-Signed.apk
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FollowUp-List-Signed-APK
+          path: FollowUp-List-Signed.apk
 
