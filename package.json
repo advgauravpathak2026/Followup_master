@@ -1,0 +1,17 @@
+{
+  "name": "legal-followup-app",
+  "version": "1.0.0",
+  "description": "App for Follow-up and To-do List \u2014 Made by Gaurav Pathak",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor-community/speech-recognition": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

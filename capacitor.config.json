@@ -1,0 +1,9 @@
+{
+  "appId": "com.gauravpathak.followuplist",
+  "appName": "Follow-Up List",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

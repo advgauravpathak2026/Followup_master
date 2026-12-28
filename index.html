@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App for Follow-up and To-do List — Made by Gaurav Pathak</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --accent: #0ea5a4;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .header-top {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: var(--primary); }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px 60px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .panel h2 { margin: 0; font-size: 1.05rem; color: var(--primary); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .kpi-card.danger { border-top-color: var(--danger); }
+    .kpi-card.warning { border-top-color: var(--warning); }
+    .kpi-card.success { border-top-color: var(--success); }
+    .kpi-card.accent { border-top-color: var(--accent); }
+    .kpi-num { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.9rem; font-family: inherit; background: #fff; color: var(--text);
+    }
+    .field textarea { resize: vertical; min-height: 62px; }
+    .full-width { grid-column: 1 / -1; }
+    .btn {
+      padding: 8px 14px; border-radius: 6px; border: 1px solid transparent;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .export-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: #eef4fa; border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 8px; margin-top: 10px;
+    }
+    .export-bar select, .panel-header select {
+      padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.82rem; background: #fff;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; background: #e0f2fe;
+      color: #0369a1; padding: 3px 8px; border-radius: 14px; font-size: 0.78rem; font-weight: 600;
+    }
+    .chip button { border: none; background: transparent; color: #0c4a6e; font-weight: bold; cursor: pointer; padding: 0 2px; font-size: 0.9rem; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: 0.73rem; font-weight: 700; }
+    .badge-overdue { background: #fee2e2; color: #991b1b; }
+    .badge-today { background: #fef3c7; color: #92400e; }
+    .badge-daily { background: #e0f2fe; color: #075985; }
+    .badge-done { background: #dcfce7; color: #166534; }
+    .badge-nature { background: #ede9fe; color: #5b21b6; }
+    .badge-contact { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .task-card {
+      border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #fff;
+    }
+    .task-card.overdue { border-left-color: var(--danger); }
+    .task-card.done { border-left-color: var(--success); opacity: 0.85; }
+    .task-card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .task-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .task-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: #475569; }
+    .task-remarks { margin-top: 8px; padding: 7px 10px; background: #f8fafc; border-radius: 6px; border: 1px dashed #cbd5e1; font-size: 0.84rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; background: #fff; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--primary); color: #fff; font-weight: 600; white-space: nowrap; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    footer { text-align: center; font-size: 0.82rem; color: var(--muted); padding: 18px; border-top: 1px solid var(--border); background: #fff; }
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.86rem; display: none; z-index: 999;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    }
+    .diag-bar {
+      font-size: 0.82rem; color: #0f4c81; background: #e0f2fe; border: 1px solid #bae6fd;
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: none;
+    }
+    .offline-voice-box {
+      background: #f0fdfa; border: 1px solid #5eead4; border-radius: 8px;
+      padding: 12px; margin-bottom: 14px; display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>App for Follow-up and To-do List</h1>
+      <p>Made by Gaurav Pathak &bull; Offline Local Storage &bull; Build v6 (Verified)</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-accent" id="voiceBtn" type="button">🎙️ Voice Command</button>
+      <button class="btn btn-primary" id="offlineVoiceBtn" type="button">🎤 Offline Voice (Keyboard Mic)</button>
+      <button class="btn btn-outline" id="copyBtn" type="button">📋 Copy Summary</button>
+      <button class="btn btn-outline" id="backupBtn" type="button">💾 Backup JSON</button>
+      <label class="btn btn-outline" style="margin:0;cursor:pointer;">
+        📂 Import JSON
+        <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+      </label>
+    </div>
+  </div>
+  <div class="header-top export-bar">
+    <strong style="font-size:0.82rem;color:#0f4c81;">Export Filters:</strong>
+    <select id="expStatus">
+      <option value="all">Export: All Tasks</option>
+      <option value="pending">Export: Pending Only</option>
+      <option value="done">Export: Done Only</option>
+    </select>
+    <select id="expNature"><option value="all">Nature: All</option></select>
+    <select id="expAdvocate"><option value="all">Advocate: All</option></select>
+    <select id="expCase"><option value="all">Case / Matter: All</option></select>
+    <button class="btn btn-outline btn-sm" id="resetFilterBtn" type="button">Reset</button>
+    <button class="btn btn-success btn-sm" id="exportCsvBtn" type="button">📊 Excel (.csv)</button>
+    <button class="btn btn-primary btn-sm" id="exportPdfBtn" type="button">🖨️ PDF Report</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="diagBar" class="diag-bar"></div>
+
+  <!-- 100% Offline Voice Dictation Box (uses Android Keyboard Mic / Gboard Offline Voice Typing) -->
+  <section id="offlineVoiceBox" class="offline-voice-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+      <strong style="color:#0f766e;font-size:0.9rem;">🎤 Offline Voice Command (Tap the Mic icon on your phone keyboard)</strong>
+      <button class="btn btn-outline btn-sm" id="closeOfflineVoiceBtn" type="button">Close</button>
+    </div>
+    <p style="margin:0 0 8px;font-size:0.8rem;color:#334155;">
+      Example: <em>"NI Act summons reply XYZ Traders Advocate Sharma due in 3 days amount 5 lakh follow up daily"</em> or <em>"XYZ Traders done"</em>
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="text" id="offlineVoiceInput" placeholder="Tap here, then tap your keyboard's Mic icon and speak..." style="flex:1;min-width:220px;padding:9px 10px;border:1px solid #14b8a6;border-radius:6px;font-size:0.9rem;" />
+      <button class="btn btn-accent" id="runOfflineVoiceBtn" type="button">Run Command</button>
+      <button class="btn btn-success" id="runAndSaveVoiceBtn" type="button">Run &amp; Save Task</button>
+    </div>
+  </section>
+
+  <!-- Tabular Summary Dashboard -->
+  <section class="panel" id="dashboardPanel">
+    <div class="panel-header">
+      <h2>Dashboard — Summary &amp; Tabular Overview</h2>
+      <select id="dashFilter">
+        <option value="all">Dashboard: All Fed Tasks</option>
+        <option value="pending">Dashboard: Pending Only</option>
+        <option value="overdue">Dashboard: Overdue Only</option>
+        <option value="done">Dashboard: Completed Only</option>
+      </select>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-label">Total Tasks</div></div>
+      <div class="kpi-card accent"><div class="kpi-num" id="kpiPending">0</div><div class="kpi-label">Pending</div></div>
+      <div class="kpi-card danger"><div class="kpi-num" id="kpiOverdue">0</div><div class="kpi-label">Overdue</div></div>
+      <div class="kpi-card warning"><div class="kpi-num" id="kpiToday">0</div><div class="kpi-label">Due Today</div></div>
+      <div class="kpi-card success"><div class="kpi-num" id="kpiDone">0</div><div class="kpi-label">Completed</div></div>
+    </div>
+    <div class="table-wrap" id="dashboardTableWrap"></div>
+  </section>
+
+  <!-- Task Entry Form -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 id="formHeading">Add / Update Follow-Up Task</h2>
+    </div>
+    <form id="taskForm">
+      <input type="hidden" id="editId" />
+      <div class="grid">
+        <div class="field full-width">
+          <label for="particulars">Particulars of the Work *</label>
+          <input type="text" id="particulars" required placeholder="e.g., NI Act summons reply - XYZ Traders" />
+        </div>
+        <div class="field">
+          <label for="nature">Nature of Case</label>
+          <select id="nature">
+            <option value="NI Act">NI Act</option>
+            <option value="Notices">Notices</option>
+            <option value="Mines & Minerals">Mines & Minerals</option>
+            <option value="Consumer">Consumer</option>
+            <option value="Civil">Civil</option>
+            <option value="Criminal">Criminal</option>
+            <option value="Cyber">Cyber</option>
+            <option value="Plant / Compliance">Plant / Compliance</option>
+            <option value="Recovery">Recovery</option>
+            <option value="IPR">IPR</option>
+            <option value="Billing / MIS">Billing / MIS</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="contactPerson">Contact Person (Internal)</label>
+          <input type="text" id="contactPerson" placeholder="e.g., Sh. Anil Pathak / Plant HR" />
+        </div>
+        <div class="field">
+          <label for="relatedPersons">Related Persons / Party</label>
+          <input type="text" id="relatedPersons" placeholder="e.g., Opposite party / Dept." />
+        </div>
+        <div class="field">
+          <label for="amount">Value / Amount</label>
+          <input type="text" id="amount" placeholder="e.g., ₹ 5,00,000" />
+        </div>
+        <div class="field">
+          <label for="dueDate">Due Date</label>
+          <input type="date" id="dueDate" />
+        </div>
+        <div class="field">
+          <label for="daysLater">Next Action In (Days)</label>
+          <input type="number" id="daysLater" min="0" placeholder="e.g., 3" />
+        </div>
+        <div class="field">
+          <label for="advocateInput">Add Advocate (Append-Only)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="advocateInput" placeholder="e.g., Advocate Sharma" />
+            <button class="btn btn-outline btn-sm" id="addAdvBtn" type="button">+ Add</button>
+          </div>
+          <div id="advocateChips" class="chips"></div>
+        </div>
+        <div class="field">
+          <label for="dailyFollowup">Daily Follow-Up</label>
+          <select id="dailyFollowup">
+            <option value="no">No</option>
+            <option value="yes">Yes (Follow up daily)</option>
+          </select>
+        </div>
+        <div class="field full-width">
+          <label for="remarks">Remarks (Updates, notice sent where, advocate, next step)</label>
+          <textarea id="remarks" placeholder="Write dispatch status, advocate name, next step, and follow-up interval..."></textarea>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-primary" id="saveTaskBtn" type="submit">Save Task</button>
+        <button class="btn btn-outline" id="clearFormBtn" type="button">Clear Form</button>
+        <button class="btn btn-outline" id="toggleExtractBtn" type="button">📧 Email / Text Auto-Extract</button>
+      </div>
+    </form>
+
+    <div id="extractBox" style="display:none;margin-top:14px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;">
+      <label style="font-size:0.82rem;font-weight:600;display:block;margin-bottom:6px;">Paste Email / Notice Text or Load .eml / .txt / .csv</label>
+      <textarea id="rawExtractText" style="width:100%;min-height:90px;padding:8px;border:1px solid var(--border);border-radius:6px;" placeholder="Paste email content here..."></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="file" id="extractFileInput" accept=".eml,.txt,.csv" />
+        <button class="btn btn-accent btn-sm" id="autoExtractBtn" type="button">Auto-Extract Into Form</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Views & List -->
+  <section class="panel">
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" type="button" data-tab="todo">Daily To-Do List</button>
+      <button class="tab-btn" type="button" data-tab="today">My Day (Today)</button>
+      <button class="tab-btn" type="button" data-tab="overdue">Overdue</button>
+      <button class="tab-btn" type="button" data-tab="upcoming">Upcoming</button>
+      <button class="tab-btn" type="button" data-tab="all">All Pending</button>
+      <button class="tab-btn" type="button" data-tab="completed">Completed</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Search tasks, advocates, contact person, remarks..." style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;" />
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" type="button" id="viewCardBtn">Card View</button>
+        <button class="btn btn-outline btn-sm" type="button" id="viewTableBtn">Table View</button>
+      </div>
+    </div>
+
+    <div id="taskListContainer"></div>
+  </section>
+</div>
+
+<footer>
+  <strong>Made by Gaurav Pathak</strong> &bull; App for Follow-up and To-do List &bull; Offline Local Storage Mode
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "gaurav_legal_followup_tasks_v1";
+  const NATURES = ["NI Act","Notices","Mines & Minerals","Consumer","Civil","Criminal","Cyber","Plant / Compliance","Recovery","IPR","Billing / MIS","Other"];
+
+  let tasks = [];
+  try {
+    tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(tasks)) tasks = [];
+  } catch (err) {
+    tasks = [];
+  }
+
+  let currentTab = "todo";
+  let viewMode = "table";
+  let formAdvocates = [];
+  let recognition = null;
+  let isListening = false;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function() { t.style.display = "none"; }, 3200);
+  }
+
+  function showDiag(msg) {
+    const d = document.getElementById("diagBar");
+    if (!d) return;
+    d.textContent = msg;
+    d.style.display = "block";
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.toISOString().split("T")[0];
+  }
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (e) {
+      showToast("Storage error: could not save locally.");
+    }
+    populateExportFilters();
+  }
+
+  function mergeAdvocates(existingArr, newNames) {
+    const out = Array.isArray(existingArr) ? existingArr.slice() : [];
+    const seen = new Set(out.map(function(x) { return x.trim().toLowerCase(); }));
+    newNames.forEach(function(raw) {
+      const name = (raw || "").trim();
+      if (name && !seen.has(name.toLowerCase())) {
+        seen.add(name.toLowerCase());
+        out.push(name);
+      }
+    });
+    return out;
+  }
+
+  function renderFormAdvocates() {
+    const box = document.getElementById("advocateChips");
+    box.innerHTML = "";
+    formAdvocates.forEach(function(name, idx) {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      const label = document.createTextNode(name + " ");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.title = "Remove advocate";
+      btn.textContent = "\u00d7";
+      btn.addEventListener("click", function() {
+        formAdvocates.splice(idx, 1);
+        renderFormAdvocates();
+      });
+      chip.appendChild(label);
+      chip.appendChild(btn);
+      box.appendChild(chip);
+    });
+  }
+
+  function addAdvocateFromInput() {
+    const inp = document.getElementById("advocateInput");
+    const val = inp.value.trim();
+    if (!val) return;
+    const parts = val.split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+    formAdvocates = mergeAdvocates(formAdvocates, parts);
+    const remEl = document.getElementById("remarks");
+    parts.forEach(function(p) {
+      if (remEl.value.toLowerCase().indexOf(p.toLowerCase()) === -1) {
+        remEl.value = remEl.value.trim() ? (remEl.value.trim() + " | Advocate: " + p) : ("Advocate: " + p);
+      }
+    });
+    inp.value = "";
+    renderFormAdvocates();
+  }
+
+  function applyDaysLater() {
+    const val = parseInt(document.getElementById("daysLater").value, 10);
+    if (!isNaN(val) && val >= 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + val);
+      document.getElementById("dueDate").value = d.toISOString().split("T")[0];
+      const remEl = document.getElementById("remarks");
+      const marker = "Next action in " + val + " days";
+      if (remEl.value.indexOf(marker) === -1) {
+        remEl.value = remEl.value.trim() ? (remEl.value.trim() + " | " + marker) : marker;
+      }
+    }
+  }
+
+  function clearForm() {
+    document.getElementById("taskForm").reset();
+    document.getElementById("editId").value = "";
+    document.getElementById("formHeading").textContent = "Add / Update Follow-Up Task";
+    formAdvocates = [];
+    renderFormAdvocates();
+  }
+
+  function saveTask(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const pendingAdv = document.getElementById("advocateInput").value.trim();
+    if (pendingAdv) addAdvocateFromInput();
+
+    const id = document.getElementById("editId").value;
+    const particulars = document.getElementById("particulars").value.trim();
+    if (!particulars) {
+      showToast("Please enter Particulars of the Work.");
+      return;
+    }
+
+    const remarksVal = document.getElementById("remarks").value.trim();
+    if (id) {
+      const idx = tasks.findIndex(function(t) { return t.id === id; });
+      if (idx !== -1) {
+        const merged = mergeAdvocates(tasks[idx].advocates || [], formAdvocates);
+        tasks[idx] = Object.assign({}, tasks[idx], {
+          particulars: particulars,
+          nature: document.getElementById("nature").value,
+          contactPerson: document.getElementById("contactPerson").value.trim(),
+          relatedPersons: document.getElementById("relatedPersons").value.trim(),
+          amount: document.getElementById("amount").value.trim(),
+          dueDate: document.getElementById("dueDate").value,
+          dailyFollowup: document.getElementById("dailyFollowup").value === "yes",
+          advocates: merged,
+          advocate: merged.join(", "),
+          remarks: remarksVal,
+          updatedAt: new Date().toISOString()
+        });
+      }
+      showToast("Task updated successfully.");
+    } else {
+      const advList = mergeAdvocates([], formAdvocates);
+      tasks.unshift({
+        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        particulars: particulars,
+        nature: document.getElementById("nature").value,
+        contactPerson: document.getElementById("contactPerson").value.trim(),
+        relatedPersons: document.getElementById("relatedPersons").value.trim(),
+        amount: document.getElementById("amount").value.trim(),
+        dueDate: document.getElementById("dueDate").value,
+        dailyFollowup: document.getElementById("dailyFollowup").value === "yes",
+        advocates: advList,
+        advocate: advList.join(", "),
+        remarks: remarksVal,
+        status: "pending",
+        createdAt: new Date().toISOString(),
+        completedAt: null
+      });
+      showToast("New task added.");
+    }
+    saveToStorage();
+    clearForm();
+    render();
+  }
+
+  function editTask(id) {
+    const t = tasks.find(function(x) { return x.id === id; });
+    if (!t) return;
+    document.getElementById("editId").value = t.id;
+    document.getElementById("particulars").value = t.particulars || "";
+    document.getElementById("nature").value = t.nature || "Other";
+    document.getElementById("contactPerson").value = t.contactPerson || "";
+    document.getElementById("relatedPersons").value = t.relatedPersons || "";
+    document.getElementById("amount").value = t.amount || "";
+    document.getElementById("dueDate").value = t.dueDate || "";
+    document.getElementById("dailyFollowup").value = t.dailyFollowup ? "yes" : "no";
+    document.getElementById("remarks").value = t.remarks || "";
+    formAdvocates = Array.isArray(t.advocates) ? t.advocates.slice() : (t.advocate ? t.advocate.split(",").map(function(s) { return s.trim(); }).filter(Boolean) : []);
+    renderFormAdvocates();
+    document.getElementById("formHeading").textContent = "Edit Follow-Up Task";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function markDone(id) {
+    const t = tasks.find(function(x) { return x.id === id; });
+    if (!t) return;
+    t.status = "done";
+    t.completedAt = new Date().toISOString();
+    saveToStorage();
+    render();
+    showToast("Marked as Done.");
+  }
+
+  function reopenTask(id) {
+    const t = tasks.find(function(x) { return x.id === id; });
+    if (!t) return;
+    t.status = "pending";
+    t.completedAt = null;
+    saveToStorage();
+    render();
+    showToast("Task reopened.");
+  }
+
+  function deleteTask(id) {
+    if (!confirm("Delete this task permanently?")) return;
+    tasks = tasks.filter(function(x) { return x.id !== id; });
+    saveToStorage();
+    render();
+    showToast("Task deleted.");
+  }
+
+  function renderDashboard() {
+    const today = todayStr();
+    const total = tasks.length;
+    const done = tasks.filter(function(t) { return t.status === "done"; }).length;
+    const pending = total - done;
+    const overdue = tasks.filter(function(t) { return t.status !== "done" && t.dueDate && t.dueDate < today; }).length;
+    const dueToday = tasks.filter(function(t) { return t.status !== "done" && (t.dueDate === today || t.dailyFollowup); }).length;
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiPending").textContent = pending;
+    document.getElementById("kpiOverdue").textContent = overdue;
+    document.getElementById("kpiToday").textContent = dueToday;
+    document.getElementById("kpiDone").textContent = done;
+
+    const dashFilter = document.getElementById("dashFilter").value;
+    const dashTasks = tasks.filter(function(t) {
+      if (dashFilter === "pending") return t.status !== "done";
+      if (dashFilter === "done") return t.status === "done";
+      if (dashFilter === "overdue") return t.status !== "done" && t.dueDate && t.dueDate < today;
+      return true;
+    });
+
+    const wrap = document.getElementById("dashboardTableWrap");
+    if (!dashTasks.length) {
+      wrap.innerHTML = "<p style='padding:10px;color:#64748b;margin:0;'>No tasks in this dashboard filter. Add a task below or use Voice Command to populate the table.</p>";
+      return;
+    }
+    const rows = dashTasks.map(function(t, i) {
+      const advs = Array.isArray(t.advocates) && t.advocates.length ? t.advocates.join(", ") : (t.advocate || "");
+      const isOverdue = t.status !== "done" && t.dueDate && t.dueDate < today;
+      const statusBadge = t.status === "done"
+        ? "<span class='badge badge-done'>Done</span>"
+        : (isOverdue ? "<span class='badge badge-overdue'>Overdue</span>" : "<span class='badge badge-daily'>Pending</span>");
+      const actionBtn = t.status === "done"
+        ? "<button class='btn btn-outline btn-sm' type='button' data-action='reopen' data-id='" + t.id + "'>Reopen</button>"
+        : "<button class='btn btn-success btn-sm' type='button' data-action='done' data-id='" + t.id + "'>Done</button>";
+      return "<tr>" +
+        "<td>" + (i + 1) + "</td>" +
+        "<td><strong>" + escapeHtml(t.particulars) + "</strong></td>" +
+        "<td>" + escapeHtml(t.nature || "Other") + "</td>" +
+        "<td>" + escapeHtml(t.contactPerson || "") + "</td>" +
+        "<td>" + escapeHtml(advs) + "</td>" +
+        "<td>" + escapeHtml(t.amount || "") + "</td>" +
+        "<td>" + escapeHtml(t.dueDate || "") + "</td>" +
+        "<td>" + statusBadge + "</td>" +
+        "<td>" + escapeHtml(t.remarks || "") + "</td>" +
+        "<td style='white-space:nowrap;'>" + actionBtn + " <button class='btn btn-outline btn-sm' type='button' data-action='edit' data-id='" + t.id + "'>Edit</button></td>" +
+      "</tr>";
+    }).join("");
+    wrap.innerHTML = "<table><thead><tr><th>#</th><th>Particulars</th><th>Nature</th><th>Internal Contact</th><th>Advocate(s)</th><th>Value</th><th>Due Date</th><th>Status</th><th>Remarks</th><th>Quick Actions</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  function getFilteredForDisplay() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const today = todayStr();
+    return tasks.filter(function(t) {
+      if (q) {
+        const hay = [t.particulars, t.nature, t.contactPerson, t.relatedPersons, t.advocate, (t.advocates || []).join(" "), t.amount, t.remarks].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      if (currentTab === "completed") return t.status === "done";
+      if (t.status === "done") return false;
+      if (currentTab === "today") return t.dueDate === today || t.dailyFollowup;
+      if (currentTab === "overdue") return t.dueDate && t.dueDate < today;
+      if (currentTab === "upcoming") return t.dueDate && t.dueDate > today;
+      return true;
+    });
+  }
+
+  function renderCard(t) {
+    const today = todayStr();
+    const isOverdue = t.status !== "done" && t.dueDate && t.dueDate < today;
+    const isToday = t.status !== "done" && t.dueDate === today;
+    const advs = Array.isArray(t.advocates) && t.advocates.length ? t.advocates.join(", ") : (t.advocate || "");
+    const actionBtn = t.status === "done"
+      ? "<button class='btn btn-outline btn-sm' type='button' data-action='reopen' data-id='" + t.id + "'>Reopen</button>"
+      : "<button class='btn btn-success btn-sm' type='button' data-action='done' data-id='" + t.id + "'>Done</button>";
+    return "<div class='task-card " + (isOverdue ? "overdue" : "") + " " + (t.status === "done" ? "done" : "") + "'>" +
+      "<div class='task-card-header'><div>" +
+        "<div class='task-title'>" + escapeHtml(t.particulars) + "</div>" +
+        "<div style='margin-top:4px;display:flex;flex-wrap:wrap;gap:5px;'>" +
+          "<span class='badge badge-nature'>" + escapeHtml(t.nature || "Other") + "</span>" +
+          (t.status === "done" ? "<span class='badge badge-done'>DONE</span>" : "") +
+          (isOverdue ? "<span class='badge badge-overdue'>OVERDUE</span>" : "") +
+          (isToday ? "<span class='badge badge-today'>DUE TODAY</span>" : "") +
+          (t.dailyFollowup && t.status !== "done" ? "<span class='badge badge-daily'>DAILY FOLLOW-UP</span>" : "") +
+          (t.contactPerson ? "<span class='badge badge-contact'>Internal Contact: " + escapeHtml(t.contactPerson) + "</span>" : "") +
+        "</div></div>" +
+        "<div style='display:flex;gap:5px;flex-wrap:wrap;'>" +
+          actionBtn +
+          "<button class='btn btn-outline btn-sm' type='button' data-action='edit' data-id='" + t.id + "'>Edit</button>" +
+          "<button class='btn btn-danger btn-sm' type='button' data-action='delete' data-id='" + t.id + "'>Delete</button>" +
+        "</div></div>" +
+      "<div class='task-meta'>" +
+        (advs ? "<span><strong>Advocate(s):</strong> " + escapeHtml(advs) + "</span>" : "") +
+        (t.relatedPersons ? "<span><strong>Party:</strong> " + escapeHtml(t.relatedPersons) + "</span>" : "") +
+        (t.amount ? "<span><strong>Value:</strong> " + escapeHtml(t.amount) + "</span>" : "") +
+        (t.dueDate ? "<span><strong>Due:</strong> " + escapeHtml(t.dueDate) + "</span>" : "") +
+      "</div>" +
+      (t.remarks ? "<div class='task-remarks'><strong>Remarks:</strong> " + escapeHtml(t.remarks) + "</div>" : "") +
+    "</div>";
+  }
+
+  function renderTable(list) {
+    if (!list.length) return "<p style='color:#64748b;'>No tasks found in this view.</p>";
+    const rows = list.map(function(t) {
+      const advs = Array.isArray(t.advocates) && t.advocates.length ? t.advocates.join(", ") : (t.advocate || "");
+      const actionBtn = t.status === "done"
+        ? "<button class='btn btn-outline btn-sm' type='button' data-action='reopen' data-id='" + t.id + "'>Reopen</button>"
+        : "<button class='btn btn-success btn-sm' type='button' data-action='done' data-id='" + t.id + "'>Done</button>";
+      return "<tr>" +
+        "<td><strong>" + escapeHtml(t.particulars) + "</strong></td>" +
+        "<td>" + escapeHtml(t.nature || "Other") + "</td>" +
+        "<td>" + escapeHtml(t.relatedPersons || "") + "</td>" +
+        "<td>" + escapeHtml(t.contactPerson || "") + "</td>" +
+        "<td>" + escapeHtml(advs) + "</td>" +
+        "<td>" + escapeHtml(t.amount || "") + "</td>" +
+        "<td>" + escapeHtml(t.dueDate || "") + "</td>" +
+        "<td>" + escapeHtml(t.remarks || "") + "</td>" +
+        "<td>" + (t.status === "done" ? "<span class='badge badge-done'>Done</span>" : "Under Continuation") + "</td>" +
+        "<td style='white-space:nowrap;'>" + actionBtn + " <button class='btn btn-outline btn-sm' type='button' data-action='edit' data-id='" + t.id + "'>Edit</button> <button class='btn btn-danger btn-sm' type='button' data-action='delete' data-id='" + t.id + "'>Delete</button></td>" +
+      "</tr>";
+    }).join("");
+    return "<div class='table-wrap'><table><thead><tr><th>Particulars of the Work</th><th>Nature of Case</th><th>Related Persons</th><th>Contact Person (Internal)</th><th>Advocate(s)</th><th>Value / Amount</th><th>Due Date</th><th>Remarks</th><th>Status</th><th>Actions</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  function render() {
+    renderDashboard();
+    const container = document.getElementById("taskListContainer");
+    const list = getFilteredForDisplay();
+    if (!list.length) {
+      container.innerHTML = "<p style='color:#64748b;'>No tasks found. Add a task above or try Voice Command.</p>";
+      return;
+    }
+    if (viewMode === "table") {
+      container.innerHTML = renderTable(list);
+      return;
+    }
+    if (currentTab === "todo") {
+      const today = todayStr();
+      const overdue = list.filter(function(t) { return t.dueDate && t.dueDate < today; });
+      const daily = list.filter(function(t) { return t.dailyFollowup && !(t.dueDate && t.dueDate < today); });
+      const others = list.filter(function(t) { return overdue.indexOf(t) === -1 && daily.indexOf(t) === -1; });
+      let html = "";
+      if (overdue.length) html += "<h3 style='color:#991b1b;font-size:0.95rem;'>Overdue (" + overdue.length + ")</h3>" + overdue.map(renderCard).join("");
+      if (daily.length) html += "<h3 style='color:#075985;font-size:0.95rem;'>Daily Follow-ups (" + daily.length + ")</h3>" + daily.map(renderCard).join("");
+      if (others.length) html += "<h3 style='color:#0f4c81;font-size:0.95rem;'>Due Today &amp; Upcoming (" + others.length + ")</h3>" + others.map(renderCard).join("");
+      container.innerHTML = html;
+    } else {
+      container.innerHTML = list.map(renderCard).join("");
+    }
+  }
+
+  function populateExportFilters() {
+    const natEl = document.getElementById("expNature");
+    const advEl = document.getElementById("expAdvocate");
+    const caseEl = document.getElementById("expCase");
+    const prevNat = natEl.value, prevAdv = advEl.value, prevCase = caseEl.value;
+
+    natEl.innerHTML = "<option value='all'>Nature: All</option>" + NATURES.map(function(n) { return "<option value='" + escapeHtml(n) + "'>" + escapeHtml(n) + "</option>"; }).join("");
+    if (prevNat) natEl.value = prevNat;
+
+    const advSet = new Set();
+    tasks.forEach(function(t) {
+      (t.advocates || []).forEach(function(a) { if (a) advSet.add(a.trim()); });
+      if (t.advocate) t.advocate.split(",").forEach(function(a) { if (a.trim()) advSet.add(a.trim()); });
+    });
+    advEl.innerHTML = "<option value='all'>Advocate: All</option>" + Array.from(advSet).sort().map(function(a) { return "<option value='" + escapeHtml(a) + "'>" + escapeHtml(a) + "</option>"; }).join("");
+    if (prevAdv && advSet.has(prevAdv)) advEl.value = prevAdv;
+
+    const caseSet = new Set(tasks.map(function(t) { return (t.particulars || "").trim(); }).filter(Boolean));
+    caseEl.innerHTML = "<option value='all'>Case / Matter: All</option>" + Array.from(caseSet).sort().map(function(c) { return "<option value='" + escapeHtml(c) + "'>" + escapeHtml(c) + "</option>"; }).join("");
+    if (prevCase && caseSet.has(prevCase)) caseEl.value = prevCase;
+  }
+
+  function resetExportFilters() {
+    document.getElementById("expStatus").value = "all";
+    document.getElementById("expNature").value = "all";
+    document.getElementById("expAdvocate").value = "all";
+    document.getElementById("expCase").value = "all";
+    showToast("Export filters reset.");
+  }
+
+  function getExportTasks() {
+    const status = document.getElementById("expStatus").value;
+    const nature = document.getElementById("expNature").value;
+    const advocate = document.getElementById("expAdvocate").value;
+    const caseName = document.getElementById("expCase").value;
+    const filtered = tasks.filter(function(t) {
+      if (status === "pending" && t.status === "done") return false;
+      if (status === "done" && t.status !== "done") return false;
+      if (nature !== "all" && t.nature !== nature) return false;
+      if (advocate !== "all") {
+        const list = (t.advocates || []).map(function(a) { return a.trim().toLowerCase(); });
+        const fallback = (t.advocate || "").toLowerCase();
+        if (list.indexOf(advocate.toLowerCase()) === -1 && fallback.indexOf(advocate.toLowerCase()) === -1) return false;
+      }
+      if (caseName !== "all" && (t.particulars || "").trim() !== caseName) return false;
+      return true;
+    });
+    return { filtered: filtered, status: status, nature: nature, advocate: advocate, caseName: caseName };
+  }
+
+  function csvCell(v) {
+    return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  }
+
+  function exportCSV() {
+    const res = getExportTasks();
+    if (!res.filtered.length) { showToast("No tasks match the selected export filters."); return; }
+    const headers = ["Particulars of the Work","Nature of Case","Related Persons","Contact Person (Internal)","Advocate(s)","Value / Amount","Due Date","Daily Follow-up","Remarks","Status","Created At","Completed At"];
+    const rows = res.filtered.map(function(t) {
+      const advs = Array.isArray(t.advocates) && t.advocates.length ? t.advocates.join(", ") : (t.advocate || "");
+      return [t.particulars, t.nature, t.relatedPersons, t.contactPerson, advs, t.amount, t.dueDate, t.dailyFollowup ? "Yes" : "No", t.remarks, t.status === "done" ? "Done" : "Under Continuation", t.createdAt || "", t.completedAt || ""].map(csvCell).join(",");
+    });
+    const csv = "\uFEFF" + [headers.map(csvCell).join(",")].concat(rows).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "legal_followup_" + res.status + "_" + todayStr() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("Exported " + res.filtered.length + " task(s) to CSV.");
+  }
+
+  function exportPDF() {
+    const res = getExportTasks();
+    if (!res.filtered.length) { showToast("No tasks match the selected export filters."); return; }
+    const w = window.open("", "_blank");
+    if (!w) { showToast("Please allow popups to print/save PDF."); return; }
+    const rows = res.filtered.map(function(t, i) {
+      const advs = Array.isArray(t.advocates) && t.advocates.length ? t.advocates.join(", ") : (t.advocate || "");
+      return "<tr><td>" + (i + 1) + "</td><td><strong>" + escapeHtml(t.particulars) + "</strong></td><td>" + escapeHtml(t.nature || "Other") + "</td><td>" + escapeHtml(t.contactPerson || "") + "</td><td>" + escapeHtml(advs) + "</td><td>" + escapeHtml(t.amount || "") + "</td><td>" + escapeHtml(t.dueDate || "") + "</td><td>" + escapeHtml(t.remarks || "") + "</td><td>" + (t.status === "done" ? "Done" : "Under Continuation") + "</td></tr>";
+    }).join("");
+    w.document.write("<!DOCTYPE html><html><head><title>Legal Follow-Up Report</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#1e293b;}h1{margin:0;color:#0f4c81;font-size:18px;}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;vertical-align:top;}th{background:#0f4c81;color:#fff;}</style></head><body><h1>App for Follow-up and To-do List — Legal Follow-Up Report</h1><p>Made by Gaurav Pathak &bull; Tasks: " + res.filtered.length + " &bull; Date: " + todayStr() + "</p><table><thead><tr><th>#</th><th>Particulars</th><th>Nature</th><th>Internal Contact</th><th>Advocate(s)</th><th>Value</th><th>Due</th><th>Remarks</th><th>Status</th></tr></thead><tbody>" + rows + "</tbody></table><script>window.onload=function(){window.print();}<\/script></body></html>");
+    w.document.close();
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "legal_followup_backup_" + todayStr() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("JSON backup downloaded.");
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!Array.isArray(data)) throw new Error("Invalid format");
+        const existingMap = new Map(tasks.map(function(t) { return [t.id, t]; }));
+        data.forEach(function(item) {
+          if (item && item.id) {
+            const old = existingMap.get(item.id);
+            const advs = mergeAdvocates(old ? old.advocates : [], item.advocates || (item.advocate ? item.advocate.split(",") : []));
+            existingMap.set(item.id, Object.assign({}, item, { contactPerson: item.contactPerson || "", advocates: advs, advocate: advs.join(", ") }));
+          }
+        });
+        tasks = Array.from(existingMap.values());
+        saveToStorage();
+        render();
+        showToast("JSON backup imported successfully.");
+      } catch (err) {
+        showToast("Invalid JSON backup file.");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function copySummary() {
+    const list = getFilteredForDisplay();
+    if (!list.length) { showToast("No tasks to copy."); return; }
+    const text = list.map(function(t, i) {
+      const advs = (t.advocates || []).join(", ") || t.advocate || "-";
+      return (i + 1) + ". " + t.particulars + " [" + t.nature + "] | Contact: " + (t.contactPerson || "-") + " | Adv: " + advs + " | Due: " + (t.dueDate || "-") + " | Remarks: " + (t.remarks || "-");
+    }).join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() { showToast("Summary copied to clipboard."); }).catch(function() { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Summary copied to clipboard.");
+    } catch (e) {
+      showToast("Copy failed on this device.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function parseTextIntoForm(text) {
+    const t = text || "";
+    const low = t.toLowerCase();
+    document.getElementById("particulars").value = t.split(/\n|,/)[0].slice(0, 120).trim();
+
+    if (/ni act|cheque bounce|138/.test(low)) document.getElementById("nature").value = "NI Act";
+    else if (/mines|mining|royalty|mineral/.test(low)) document.getElementById("nature").value = "Mines & Minerals";
+    else if (/consumer/.test(low)) document.getElementById("nature").value = "Consumer";
+    else if (/civil suit|civil/.test(low)) document.getElementById("nature").value = "Civil";
+    else if (/fir|criminal/.test(low)) document.getElementById("nature").value = "Criminal";
+    else if (/cyber/.test(low)) document.getElementById("nature").value = "Cyber";
+    else if (/plant|pollution|labour|compliance/.test(low)) document.getElementById("nature").value = "Plant / Compliance";
+    else if (/recovery/.test(low)) document.getElementById("nature").value = "Recovery";
+    else if (/trademark|ipr/.test(low)) document.getElementById("nature").value = "IPR";
+    else if (/bill|fee|retainer|mis/.test(low)) document.getElementById("nature").value = "Billing / MIS";
+    else if (/notice|show cause/.test(low)) document.getElementById("nature").value = "Notices";
+
+    const amt = t.match(/(?:rs\.?|inr|\u20b9)\s*[\d,]+(?:\.\d+)?(?:\s*(?:lakh|lac|crore|cr))?|\d+(?:\.\d+)?\s*(?:lakh|lac|crore|cr)/i);
+    if (amt) document.getElementById("amount").value = amt[0].trim();
+
+    const advMatches = t.match(/(?:advocate|adv\.?|counsel|lawyer)\s+[A-Za-z. ]{2,30}/gi) || [];
+    if (advMatches.length) {
+      formAdvocates = mergeAdvocates(formAdvocates, advMatches.map(function(m) { return m.replace(/[,.;]+$/, "").trim(); }));
+      renderFormAdvocates();
+    }
+
+    const cpMatch = t.match(/(?:from|referred by|sent by|contact person|assigned by|\u0915\u0940 \u0924\u0930\u092b \u0938\u0947)\s+([A-Za-z. ]{2,35})/i);
+    if (cpMatch) document.getElementById("contactPerson").value = cpMatch[1].trim();
+
+    const daysMatch = t.match(/(?:due in|after|in)\s+(\d+)\s*(?:day|days|din)/i) || t.match(/(\d+)\s*(?:din baad)/i);
+    if (daysMatch) {
+      document.getElementById("daysLater").value = daysMatch[1];
+      applyDaysLater();
+    }
+
+    if (/follow\s*up\s*daily|daily|roz|\u0930\u094b\u091c\u093c/.test(low)) {
+      document.getElementById("dailyFollowup").value = "yes";
+    }
+
+    const remEl = document.getElementById("remarks");
+    remEl.value = remEl.value.trim() ? (remEl.value.trim() + " | " + t.trim()) : t.trim();
+    showToast("Details extracted into form.");
+  }
+
+  function processVoiceTranscript(spoken, autoSave) {
+    const clean = (spoken || "").trim();
+    if (!clean) {
+      showToast("No voice text detected.");
+      return;
+    }
+    const low = clean.toLowerCase();
+    if (/(done|ho gaya|poora ho gaya|khatam|\u0921\u0928|\u0939\u094b \u0917\u092f\u093e|\u092c\u0902\u0926 \u0915\u0930 \u0926\u094b)/.test(low)) {
+      const hit = tasks.find(function(t) {
+        return t.status !== "done" && low.indexOf(t.particulars.toLowerCase().slice(0, 10)) !== -1;
+      });
+      if (hit) {
+        markDone(hit.id);
+        showToast("Voice Done: " + hit.particulars);
+        return;
+      }
+    }
+    parseTextIntoForm(clean);
+    if (autoSave) {
+      saveTask();
+    }
+  }
+
+  function toggleVoice() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition) {
+      const nativeSR = window.Capacitor.Plugins.SpeechRecognition;
+      nativeSR.requestPermissions().then(function() {
+        return nativeSR.start({ language: "en-IN", maxResults: 1, popup: true });
+      }).then(function(res) {
+        if (res && res.matches && res.matches.length) {
+          processVoiceTranscript(res.matches[0], false);
+        }
+      }).catch(function(err) {
+        showDiag("Native voice error: " + (err && err.message ? err.message : "permission denied") + ". You can also use Offline Voice (Keyboard Mic).");
+      });
+      return;
+    }
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showDiag("Web Speech API is not supported in this APK wrapper. Tap 'Offline Voice (Keyboard Mic)' right next to Voice Command for 100% offline dictation.");
+      document.getElementById("offlineVoiceBox").style.display = "block";
+      document.getElementById("offlineVoiceInput").focus();
+      showToast("Opened Offline Voice (Keyboard Mic).");
+      return;
+    }
+    if (!recognition) {
+      recognition = new SR();
+      recognition.lang = "en-IN";
+      recognition.interimResults = false;
+      recognition.onresult = function(ev) {
+        const spoken = ev.results[0][0].transcript.trim();
+        processVoiceTranscript(spoken, false);
+      };
+      recognition.onerror = function(ev) {
+        showDiag("Voice error (" + (ev.error || "permission denied or offline") + "). For 100% offline voice, tap 'Offline Voice (Keyboard Mic)' and use your keyboard's mic button.");
+        document.getElementById("offlineVoiceBox").style.display = "block";
+        showToast("Voice error: " + (ev.error || "denied"));
+      };
+      recognition.onend = function() {
+        isListening = false;
+        document.getElementById("voiceBtn").textContent = "\ud83c\udf99\ufe0f Voice Command";
+      };
+    }
+    if (isListening) {
+      recognition.stop();
+    } else {
+      isListening = true;
+      document.getElementById("voiceBtn").textContent = "\u23f9\ufe0f Listening...";
+      try {
+        recognition.start();
+      } catch (e) {
+        isListening = false;
+        document.getElementById("voiceBtn").textContent = "\ud83c\udf99\ufe0f Voice Command";
+        showDiag("Microphone could not start in this wrapper. Use 'Offline Voice (Keyboard Mic)' below.");
+        document.getElementById("offlineVoiceBox").style.display = "block";
+      }
+    }
+  }
+
+  function handleActionClick(e) {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const action = btn.getAttribute("data-action");
+    const id = btn.getAttribute("data-id");
+    if (action === "done") markDone(id);
+    else if (action === "reopen") reopenTask(id);
+    else if (action === "edit") editTask(id);
+    else if (action === "delete") deleteTask(id);
+  }
+
+  document.getElementById("voiceBtn").addEventListener("click", toggleVoice);
+  document.getElementById("offlineVoiceBtn").addEventListener("click", function() {
+    const box = document.getElementById("offlineVoiceBox");
+    box.style.display = box.style.display === "none" || !box.style.display ? "block" : "none";
+    if (box.style.display === "block") document.getElementById("offlineVoiceInput").focus();
+  });
+  document.getElementById("closeOfflineVoiceBtn").addEventListener("click", function() {
+    document.getElementById("offlineVoiceBox").style.display = "none";
+  });
+  document.getElementById("runOfflineVoiceBtn").addEventListener("click", function() {
+    const inp = document.getElementById("offlineVoiceInput");
+    processVoiceTranscript(inp.value, false);
+    inp.value = "";
+  });
+  document.getElementById("runAndSaveVoiceBtn").addEventListener("click", function() {
+    const inp = document.getElementById("offlineVoiceInput");
+    processVoiceTranscript(inp.value, true);
+    inp.value = "";
+  });
+  document.getElementById("offlineVoiceInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      processVoiceTranscript(this.value, false);
+      this.value = "";
+    }
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", copySummary);
+  document.getElementById("backupBtn").addEventListener("click", exportJSON);
+  document.getElementById("importJsonInput").addEventListener("change", importJSON);
+  document.getElementById("resetFilterBtn").addEventListener("click", resetExportFilters);
+  document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+  document.getElementById("exportPdfBtn").addEventListener("click", exportPDF);
+  document.getElementById("dashFilter").addEventListener("change", renderDashboard);
+  document.getElementById("dashboardTableWrap").addEventListener("click", handleActionClick);
+  document.getElementById("taskForm").addEventListener("submit", saveTask);
+  document.getElementById("clearFormBtn").addEventListener("click", clearForm);
+  document.getElementById("addAdvBtn").addEventListener("click", addAdvocateFromInput);
+  document.getElementById("daysLater").addEventListener("input", applyDaysLater);
+  document.getElementById("toggleExtractBtn").addEventListener("click", function() {
+    const b = document.getElementById("extractBox");
+    b.style.display = b.style.display === "none" ? "block" : "none";
+  });
+  document.getElementById("extractFileInput").addEventListener("change", function(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = function(ev) { document.getElementById("rawExtractText").value = ev.target.result; };
+    r.readAsText(f);
+  });
+  document.getElementById("autoExtractBtn").addEventListener("click", function() {
+    parseTextIntoForm(document.getElementById("rawExtractText").value);
+  });
+  document.getElementById("searchInput").addEventListener("input", render);
+  document.getElementById("viewCardBtn").addEventListener("click", function() { viewMode = "card"; render(); });
+  document.getElementById("viewTableBtn").addEventListener("click", function() { viewMode = "table"; render(); });
+
+  document.getElementById("tabBar").addEventListener("click", function(e) {
+    const btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    currentTab = btn.getAttribute("data-tab");
+    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    render();
+  });
+
+  document.getElementById("taskListContainer").addEventListener("click", handleActionClick);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+      navigator.serviceWorker.register("./sw.js").catch(function() {});
+    });
+  }
+
+  populateExportFilters();
+  render();
+})();
+</script>
+</body>
+</html>
